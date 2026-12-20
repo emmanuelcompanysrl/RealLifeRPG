@@ -1,0 +1,678 @@
+:root {
+  /* --- Colors (from DESIGN.md) --- */
+  --primary: #0066cc;
+  --primary-focus: #0071e3;
+  --primary-on-dark: #2997ff;
+  --ink: #1d1d1f;
+  --body-on-dark: #ffffff;
+  --body-muted: #cccccc;
+  --ink-muted-80: #333333;
+  --ink-muted-48: #7a7a7a;
+  --divider-soft: #f0f0f0;
+  --hairline: #e0e0e0;
+  --canvas: #ffffff;
+  --canvas-parchment: #f5f5f7;
+  --surface-pearl: #fafafc;
+  --surface-tile-1: #272729;
+  --surface-tile-2: #2a2a2c;
+  --surface-tile-3: #252527;
+  --surface-black: #000000;
+  --surface-chip-translucent: rgba(210, 210, 215, 0.64);
+  --on-primary: #ffffff;
+  --on-dark: #ffffff;
+  /* A destructive-red exists outside DESIGN.md's documented tokens (its own
+     "Known Gaps" notes error/validation states weren't surfaced) — used only
+     for irreversible actions, never as a second brand accent. */
+  --danger: #d4383a;
+  --danger-dim: rgba(212, 56, 58, 0.08);
+
+  /* --- Radii --- */
+  --r-none: 0px;
+  --r-xs: 5px;
+  --r-sm: 8px;
+  --r-md: 11px;
+  --r-lg: 18px;
+  --r-pill: 9999px;
+  --r-full: 9999px;
+
+  /* --- Spacing --- */
+  --sp-xxs: 4px;
+  --sp-xs: 8px;
+  --sp-sm: 12px;
+  --sp-md: 17px;
+  --sp-lg: 24px;
+  --sp-xl: 32px;
+  --sp-xxl: 48px;
+
+  /* --- Elevation --- */
+  --product-shadow: rgba(0, 0, 0, 0.22) 3px 5px 30px 0;
+
+  --font-display: "SF Pro Display", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-text: "SF Pro Text", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+  overscroll-behavior-y: none;
+}
+
+/* font-variant-numeric keeps the digit-heavy HUD (XP, gold, timer) aligned —
+   a practical addition in the spirit of the spec's numeric OpenType note */
+.mono { font-variant-numeric: tabular-nums; }
+
+h2 {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.19;
+  letter-spacing: 0.231px;
+  margin: 0 0 16px;
+}
+h3 {
+  font-family: var(--font-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.29;
+  letter-spacing: -0.224px;
+  color: var(--ink-muted-80);
+  margin: 0 0 10px;
+}
+
+/* ---------- HERO HEADER (sub-nav-frosted grammar) ---------- */
+.hero {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(245, 245, 247, 0.86);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--hairline);
+  padding: calc(14px + var(--safe-top)) 18px 16px;
+  padding-top: 14px;
+  color: var(--ink);
+}
+
+.hero-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.hero-top { margin-bottom: 12px; }
+
+.char-name-input {
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 0.231px;
+  padding: 4px 0;
+  width: 60%;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.15s ease;
+}
+.char-name-input:focus { outline: none; border-bottom-color: var(--primary); }
+
+.level-badge {
+  background: var(--primary);
+  color: var(--on-primary);
+  font-family: var(--font-text);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: -0.224px;
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.level-badge-label { font-size: 11px; opacity: 0.8; }
+
+.xp-bar-wrap { margin-bottom: 12px; }
+.xp-bar {
+  height: 8px;
+  background: var(--divider-soft);
+  border-radius: var(--r-pill);
+  overflow: hidden;
+}
+.xp-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--primary);
+  border-radius: var(--r-pill);
+  transition: width 0.5s cubic-bezier(.4,0,.2,1);
+}
+.xp-label {
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: -0.12px;
+  color: var(--ink-muted-48);
+  margin-top: 5px;
+  text-align: right;
+}
+
+.gold-row { justify-content: flex-start; margin-bottom: 16px; }
+.gold-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-pearl);
+  border: 3px solid var(--divider-soft);
+  color: var(--ink-muted-80);
+  padding: 6px 14px;
+  border-radius: var(--r-md);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: -0.224px;
+}
+.gold-chip svg { color: var(--ink-muted-48); flex-shrink: 0; }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.stat-item {
+  background: var(--surface-pearl);
+  border: 3px solid var(--divider-soft);
+  border-radius: var(--r-md);
+  padding: 9px 11px;
+}
+.stat-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+.stat-label { font-size: 12px; color: var(--ink-muted-48); font-weight: 400; letter-spacing: -0.12px; }
+.stat-value { font-size: 14px; font-weight: 600; letter-spacing: -0.224px; color: var(--ink); }
+.stat-bar {
+  height: 5px;
+  background: var(--divider-soft);
+  border-radius: var(--r-pill);
+  overflow: hidden;
+}
+.stat-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--primary);
+  border-radius: var(--r-pill);
+  transition: width 0.5s cubic-bezier(.4,0,.2,1);
+}
+
+/* ---------- MAIN / TABS ---------- */
+main {
+  flex: 1;
+  max-width: 560px;
+  width: 100%;
+  margin: 0 auto;
+  padding-bottom: calc(88px + var(--safe-bottom));
+}
+
+.tab {
+  display: none;
+  animation: fadeIn 0.2s ease;
+  padding: 28px 18px 36px;
+  min-height: 56vh;
+}
+.tab.active { display: block; }
+
+/* Alternating light / parchment / dark canvases — the color change IS the divider */
+#tab-quest { background: var(--surface-pearl); }
+#tab-shop { background: var(--canvas-parchment); }
+#tab-sync { background: var(--canvas); }
+#tab-boss {
+  background: var(--surface-tile-1);
+  color: var(--on-dark);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#tab-boss h2 { color: var(--on-dark); }
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.sub-heading { margin-top: 28px; }
+
+/* ---------- BUTTONS ---------- */
+button {
+  font-family: var(--font-text);
+  cursor: pointer;
+  border: none;
+  transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+/* The system-wide micro-interaction: scale(0.95) on press, every button, no exceptions */
+button:active { transform: scale(0.95); }
+button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+/* component.button-primary — Action Blue pill. Stays Action Blue even on dark
+   tiles (DESIGN.md: "Action Blue still works on the dark surface"). */
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  font-family: var(--font-text);
+  font-weight: 400;
+  font-size: 17px;
+  letter-spacing: -0.374px;
+  padding: 11px 22px;
+  border-radius: var(--r-pill);
+}
+.btn-primary:focus-visible { outline: 2px solid var(--primary-focus); outline-offset: 2px; }
+
+/* component.button-dark-utility, stretched to full-width utility actions */
+.btn-secondary {
+  background: var(--ink);
+  color: var(--on-dark);
+  font-weight: 400;
+  font-size: 14px;
+  letter-spacing: -0.224px;
+  padding: 11px 16px;
+  border-radius: var(--r-sm);
+}
+
+/* Quiet pill action — hairline border, no accent, for secondary inline actions
+   (Nuovo Giorno, + Premio, edit). Pill kept because these still read as actions. */
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-muted-80);
+  border: 1px solid var(--hairline);
+  font-weight: 400;
+  font-size: 14px;
+  letter-spacing: -0.224px;
+  padding: 9px 14px;
+  border-radius: var(--r-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#tab-boss .btn-ghost { color: var(--body-muted); border-color: rgba(255,255,255,0.22); }
+
+/* Destructive action — not part of DESIGN.md's token set; kept visually
+   quiet (sm radius, no fill) so it never competes with the one true accent. */
+.btn-danger {
+  background: var(--danger-dim);
+  color: var(--danger);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: -0.224px;
+  padding: 11px 16px;
+  border-radius: var(--r-sm);
+  border: 1px solid rgba(212,56,58,0.2);
+}
+.btn-block { width: 100%; margin-top: 8px; }
+.btn-fab {
+  width: 100%;
+  margin-top: 16px;
+  background: transparent;
+  border: 1px dashed var(--hairline);
+  color: var(--ink-muted-48);
+  font-weight: 400;
+  font-size: 14px;
+  letter-spacing: -0.224px;
+  padding: 14px;
+  border-radius: var(--r-lg);
+}
+.btn-fab:active { border-color: var(--primary); color: var(--primary); }
+
+/* ---------- ITEM LISTS (quest / reward) — store-utility-card grammar ---------- */
+.item-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+
+.item-card {
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  padding: 14px 14px 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  overflow: hidden;
+}
+.item-card.done { opacity: 0.5; }
+.item-card.done .item-name { text-decoration: line-through; }
+
+.item-main { flex: 1; min-width: 0; }
+.item-name {
+  font-family: var(--font-text);
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: -0.374px;
+  margin-bottom: 5px;
+  display: block;
+  color: var(--ink);
+}
+.item-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+.tag {
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: -0.12px;
+  padding: 3px 8px;
+  border-radius: var(--r-xs);
+  background: var(--divider-soft);
+  color: var(--ink-muted-48);
+}
+.tag.tag-xp { color: var(--primary); background: rgba(0,102,204,0.08); }
+.tag.tag-gold { color: var(--ink-muted-80); }
+.tag.tag-stat { color: var(--ink-muted-80); text-transform: capitalize; }
+
+/* component.button-icon-circular — neutral chip by default, Action Blue once "done" */
+.item-complete-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-full);
+  background: var(--surface-chip-translucent);
+  border: none;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.item-complete-btn.checked {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.item-complete-btn.pop { animation: popCheck 0.35s ease; }
+@keyframes popCheck {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+.item-edit-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--ink-muted-48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.buy-btn {
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 400;
+  font-size: 14px;
+  letter-spacing: -0.224px;
+  padding: 9px 16px;
+  border-radius: var(--r-pill);
+  flex-shrink: 0;
+}
+.buy-btn:disabled { background: var(--divider-soft); color: var(--ink-muted-48); }
+
+.redeemed-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.redeemed-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  letter-spacing: -0.224px;
+  color: var(--ink-muted-48);
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+}
+.redeemed-item .r-name { color: var(--ink); font-weight: 600; }
+.redeemed-item .r-date { font-size: 12px; letter-spacing: -0.12px; }
+.empty-hint { color: var(--ink-muted-48); font-size: 14px; padding: 6px 2px; list-style: none; }
+
+/* ---------- BOSS FIGHT — product-tile-dark ---------- */
+.boss-arena {
+  background: var(--surface-tile-2);
+  border-radius: var(--r-lg);
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+}
+/* The one documented drop-shadow in the whole system, reserved for the
+   "product" resting on its surface — here, the boss sprite. */
+.boss-sprite {
+  width: 96px;
+  height: 96px;
+  border-radius: var(--r-full);
+  background: var(--surface-tile-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary-on-dark);
+  box-shadow: var(--product-shadow);
+  transition: transform 0.2s ease;
+}
+.boss-sprite.hit { animation: bossHit 0.3s ease; }
+@keyframes bossHit {
+  0% { transform: scale(1) rotate(0deg); }
+  30% { transform: scale(0.9) rotate(-4deg); }
+  60% { transform: scale(1.05) rotate(3deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+.boss-hp-wrap { width: 100%; }
+.boss-hp-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  letter-spacing: -0.12px;
+  color: var(--body-muted);
+  margin-bottom: 7px;
+  font-weight: 600;
+}
+.boss-hp-bar {
+  height: 10px;
+  background: var(--surface-tile-3);
+  border-radius: var(--r-pill);
+  overflow: hidden;
+}
+.boss-hp-fill {
+  height: 100%;
+  width: 100%;
+  /* on dark tiles, the Sky Link Blue variant takes over from Action Blue */
+  background: var(--primary-on-dark);
+  transition: width 1s linear;
+}
+.boss-timer {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: -0.374px;
+  color: var(--on-dark);
+}
+.boss-duration-select { display: flex; gap: 8px; }
+.duration-btn {
+  background: var(--canvas);
+  color: var(--ink);
+  border: 1px solid transparent;
+  padding: 10px 18px;
+  border-radius: var(--r-pill);
+  font-weight: 400;
+  font-size: 14px;
+  letter-spacing: -0.224px;
+}
+.duration-btn.active { border: 2px solid var(--primary-focus); }
+.boss-controls { display: flex; gap: 10px; width: 100%; }
+.boss-controls button { flex: 1; }
+.boss-controls .btn-ghost { background: transparent; }
+.boss-reward-info { color: var(--body-muted); font-size: 14px; letter-spacing: -0.224px; margin: 0; }
+
+/* ---------- SYNC / CARDS — store-utility-card ---------- */
+.card {
+  background: var(--surface-pearl);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  padding: 18px;
+  margin-bottom: 14px;
+}
+.danger-card { border-color: rgba(212,56,58,0.22); }
+.report-period { color: var(--ink-muted-48); font-size: 12px; letter-spacing: -0.12px; margin: 0 0 12px; }
+.report-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 17px;
+  letter-spacing: -0.374px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: 12px;
+}
+.report-row span:last-child { color: var(--primary); font-weight: 600; }
+.report-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.report-stats-grid div {
+  display: flex;
+  justify-content: space-between;
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  padding: 9px 11px;
+  font-size: 14px;
+  letter-spacing: -0.224px;
+  color: var(--ink-muted-48);
+}
+.report-stats-grid strong { color: var(--ink); font-weight: 600; }
+
+/* ---------- BOTTOM NAV — component.global-nav ---------- */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  background: var(--surface-black);
+  border-top: 1px solid #1a1a1a;
+  padding: 6px 6px calc(6px + var(--safe-bottom));
+}
+.nav-btn {
+  flex: 1;
+  background: transparent;
+  color: var(--body-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 9px 4px 7px;
+  border-radius: var(--r-sm);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: -0.12px;
+}
+.nav-btn svg { stroke: currentColor; }
+/* Sky Link Blue is the documented dark-surface variant of the single accent */
+.nav-btn.active { color: var(--primary-on-dark); }
+
+/* ---------- TOAST ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(86px + var(--safe-bottom));
+  transform: translate(-50%, 16px);
+  background: var(--ink);
+  color: var(--on-dark);
+  padding: 11px 20px;
+  border-radius: var(--r-pill);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: -0.224px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  z-index: 50;
+  white-space: nowrap;
+  max-width: 90vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- MODALS ---------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  display: flex;
+  align-items: flex-end;
+  z-index: 60;
+}
+.modal-overlay.hidden { display: none; }
+.modal-box {
+  background: var(--canvas);
+  border-top: 1px solid var(--hairline);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  padding: 22px 18px calc(20px + var(--safe-bottom));
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  animation: slideUp 0.22s cubic-bezier(.4,0,.2,1);
+}
+.modal-box h3 {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 0.231px;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+@keyframes slideUp {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.field-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.12px;
+  color: var(--ink-muted-48);
+  margin: 14px 0 6px;
+}
+.field-input {
+  width: 100%;
+  background: var(--surface-pearl);
+  border: 1px solid var(--hairline);
+  color: var(--ink);
+  padding: 11px 13px;
+  border-radius: var(--r-sm);
+  font-size: 17px;
+  letter-spacing: -0.374px;
+  font-family: var(--font-text);
+}
+.field-input:focus { outline: none; border-color: var(--primary); }
+select.field-input { appearance: none; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.modal-actions { display: flex; gap: 8px; margin-top: 22px; }
+.modal-actions .btn-primary, .modal-actions .btn-ghost, .modal-actions .btn-danger { flex: 1; }
+
+@media (min-width: 420px) {
+  .hero { padding-left: 20px; padding-right: 20px; }
+  .tab { padding-left: 22px; padding-right: 22px; }
+}
